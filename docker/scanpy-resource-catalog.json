@@ -1,7 +1,7 @@
 {
   "schema": "taffish.scanpy.dataset-catalog.v1",
-  "app_release": "1.13.0-r1",
-  "scanpy_version": "1.13.0",
+  "app_release": "1.13.1-r1",
+  "scanpy_version": "1.13.1",
   "catalog_scope": "Five fixed remote scanpy.datasets members; generated and wheel-bundled datasets are not duplicated here.",
   "datasets": [
     {
@@ -65,10 +65,10 @@
     },
     {
       "id": "pbmc3k-processed",
-      "relative_path": "pbmc3k_processed.h5ad",
-      "url": "https://exampledata.scverse.org/scanpy/pbmc3k.h5ad",
-      "expected_bytes": 24653425,
-      "sha256": "0db367b991dd95809732b218539ede489bea99113807f62ebd7ccc970025fe38",
+      "relative_path": "pbmc3k_processed.zarr.zip",
+      "url": "https://exampledata.scverse.org/scanpy/pbmc3k_processed.zarr.zip",
+      "expected_bytes": 6095616,
+      "sha256": "ed79d332aec118f02da531fac338af97c311638ecdc7317a93f2261df334c59c",
       "acquisition": "automatic-download-or-verified-local-file",
       "resource_license": {
         "status": "CC-BY-4.0",

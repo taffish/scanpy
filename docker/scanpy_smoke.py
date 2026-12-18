@@ -256,7 +256,7 @@ def check_unverified_dataset_policy() -> None:
             fixed_paths = (
                 Path("burczynski06.soft.gz"),
                 Path("pbmc3k_raw.h5ad"),
-                Path("pbmc3k_processed.h5ad"),
+                Path("pbmc3k_processed.zarr.zip"),
                 Path("moignard15.xlsx"),
                 Path("paul15.h5"),
             )

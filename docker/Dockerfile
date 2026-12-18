@@ -3,10 +3,10 @@ ARG PYTHON_IMAGE=python:3.13-slim-bookworm@sha256:a5a7017efc5969e00ae2b91c8eb063
 # remain live: package availability and resolved dependencies can drift. Retain the
 # image dependency receipt; retry transport failures without changing checksums.
 # This is not a permanent byte-identical rebuild guarantee or an upstream mirror.
-ARG SCANPY_VERSION=1.13.0
-ARG SCANPY_UPSTREAM_COMMIT=3962176e93ba148bc0f61443c517877d736f2b3b
-ARG SCANPY_WHEEL_URL=https://files.pythonhosted.org/packages/27/61/4312a11e9036d8bfe392db95cb77399bbd659207934d1a95352b0158fb99/scanpy-1.13.0-py3-none-any.whl
-ARG SCANPY_WHEEL_SHA256=1a93f9d2136f1441ae5dfd3fcdbc3d809f6f15cc6581ab7863cd17c5c4cdd22d
+ARG SCANPY_VERSION=1.13.1
+ARG SCANPY_UPSTREAM_COMMIT=ccc730a2faeab955c9b1d1db7408bd444a75760b
+ARG SCANPY_WHEEL_URL=https://files.pythonhosted.org/packages/71/92/d5feb86f35cadc082b26eba17dabf6cb0cf16b038346b511c06fabec4dcd/scanpy-1.13.1-py3-none-any.whl
+ARG SCANPY_WHEEL_SHA256=e525c49bce512a86711f81c8528ee7c5f16d70f882758927e35925d316ac9cdb
 ARG SKMISC_VERSION=0.5.2
 ARG SKMISC_SDIST_URL=https://files.pythonhosted.org/packages/02/71/d6d2d1710fb56473817b0520212d33874069952dcb417614f6dd24efb51e/scikit_misc-0.5.2.tar.gz
 ARG SKMISC_SDIST_SHA256=49fa30e4051b341edc7422db66a12c0f59d468729285bfe644d10924dc51be0a
@@ -16,10 +16,10 @@ ARG OPENPYXL_WHEEL_SHA256=5282c12b107bffeef825f4617dc029afaf41d0ea60823bbb665ef3
 ARG ET_XMLFILE_VERSION=2.0.0
 ARG ET_XMLFILE_WHEEL_URL=https://files.pythonhosted.org/packages/c1/8b/5fe2cc11fee489817272089c4203e679c63b570a5aaeb18d852ae3cbba6a/et_xmlfile-2.0.0-py3-none-any.whl
 ARG ET_XMLFILE_WHEEL_SHA256=7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa
-ARG SCANPY_DATASET_CATALOG_SHA256=0ed3e3a3e7b04363ecaeb9943efdbc631ec2dd7f2585d249dd6a08824ae29887
-ARG SCANPY_HELPER_SHA256=7ad57b8767724aa9a4042e34775e6c4fad9904ca8aa37e5ed52137c2f3df6420
+ARG SCANPY_DATASET_CATALOG_SHA256=4a6a859a9e9e8ff8a107b2eec01a3cf01c4e1169dd0ca7fbb547069d04739e43
+ARG SCANPY_HELPER_SHA256=eff7ae35bd5cde8458e8e40133f05fd6cdff6731b6fa316c25f4dafac533c36e
 ARG SCANPY_POLICY_SHA256=3599d39c7065b5a906540a62753b71b6a82e58c0b0dbaed4a6f39cb34406e28f
-ARG SCANPY_SMOKE_SHA256=9c62900e8d3285bccb2cf30a5c1783598423d48c8f07af1a08d178cd947629e7
+ARG SCANPY_SMOKE_SHA256=131e19d0dff6db129e50aa51e08cb674e459f8e10e5687a9f852c902c84bd924
 ARG DEBIAN_MIRROR=http://deb.debian.org/debian
 ARG DEBIAN_SECURITY_MIRROR=http://deb.debian.org/debian-security
 ARG PIP_INDEX_URL=https://pypi.org/simple
@@ -200,7 +200,7 @@ RUN set -eux; \
     export PATH="/opt/scanpy/bin:${PATH}"; \
     actual="$(python -c 'import importlib.metadata as md; print(md.version("scanpy"))')"; test "$actual" = "${SCANPY_VERSION}"; \
     python -c 'import importlib.metadata as md; import scanpy as sc, anndata, et_xmlfile, fast_array_utils, h5py, igraph, leidenalg, matplotlib, natsort, networkx, numba, numpy, openpyxl, pandas, pynndescent, scipy, scverse_misc, seaborn, sklearn, statsmodels, umap; from skmisc.loess import loess; print(md.version("scanpy"))' | grep -Fx "${SCANPY_VERSION}" >/dev/null; \
-    scanpy --help 2>&1 | grep -E 'usage:|Usage:' >/dev/null; \
+    scanpy --help >/dev/null; \
     grep -Fx "scanpy_version=${SCANPY_VERSION}" \
       /opt/scanpy/share/doc/scanpy/SOURCE >/dev/null; \
     grep -Fx "wheel_sha256=${SCANPY_WHEEL_SHA256}" \

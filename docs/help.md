@@ -1,13 +1,11 @@
-scanpy 1.13.0-r1
+scanpy 1.13.1-r1
 
-Purpose:
-  Run CPU/headless Scanpy Python analysis on local single-cell data.
-  Analysis uses the Python API; the upstream CLI mainly exposes settings.
-
-Common tasks:
+Usage:
+  Run a Python script for CPU analysis or inspect the upstream settings.
   taf-scanpy python analysis.py input.h5ad output.h5ad
   taf-scanpy scanpy settings
   taf-scanpy -- --help
+  Use -- to send help to Scanpy, not to the wrapper.
   Use script files for multiline Python. Automatic command mode needs literal
   quotes around arguments with spaces, not just shell grouping:
   taf-scanpy python analysis.py "'input with spaces.h5ad'" "'output with spaces.h5ad'"
@@ -20,44 +18,43 @@ Inputs and outputs:
   Existing output handling belongs to the script; choose a new output directory.
 
 Dataset safety:
-  Implicit Scanpy example downloads fail before network access by default.
-  Docker/Podman additionally disable networking. Prepared roots are read-only;
-  Scanpy settings.datasetdir is configured automatically on all three backends.
+  Local scripts need no dataset setup. Fixed examples never download implicitly.
+  Prepared data is read-only. Docker and Podman disable networking by default.
 
 Prepare one fixed dataset:
   taf-scanpy scanpy-prepare-datasets --list-datasets
   taf-scanpy scanpy-prepare-datasets --dataset pbmc3k-raw --dry-run
   ROOT="$HOME/.local/share/taffish/datasets/scanpy"; mkdir -p "$ROOT"
+  Choose one backend. For local import, omit the network flag.
   TAFFISH_CONTAINER_BACKEND=docker TAFFISH_SCANPY_ALLOW_NETWORK=1 \
     TAFFISH_SCANPY_DATASET_INSTALL_ROOT="$ROOT" taf-scanpy scanpy-prepare-datasets --dataset pbmc3k-raw
   TAFFISH_CONTAINER_BACKEND=podman TAFFISH_SCANPY_ALLOW_NETWORK=1 \
     TAFFISH_SCANPY_DATASET_INSTALL_ROOT="$ROOT" taf-scanpy scanpy-prepare-datasets --dataset pbmc3k-raw
   TAFFISH_CONTAINER_BACKEND=apptainer TAFFISH_SCANPY_ALLOW_NETWORK=1 \
     TAFFISH_SCANPY_DATASET_INSTALL_ROOT="$ROOT" taf-scanpy scanpy-prepare-datasets --dataset pbmc3k-raw
-  Automatic members: burczynski06, pbmc3k-raw, pbmc3k-processed. Select only one.
+  Select one: burczynski06, pbmc3k-raw or pbmc3k-processed (Zarr ZIP, not H5AD).
   moignard15/paul15 need an independently authorized file under "$ROOT/imports":
   TAFFISH_SCANPY_DATASET_INSTALL_ROOT="$ROOT" taf-scanpy scanpy-prepare-datasets \
     --dataset moignard15 --source-file /dataset-install/imports/nbt.3154-S3.xlsx \
     --confirm-authorized-local-import
 
 Find and share resources:
-  The helper creates "$ROOT/1.13.0". Personal discovery uses
-  ~/.local/share/taffish/datasets/scanpy/1.13.0; site discovery uses
-  /usr/local/share/taffish/datasets/scanpy/1.13.0, then /opt/taffish/datasets/scanpy/1.13.0.
-  An administrator can prepare once and grant read/traverse access to all users;
-  no ordinary-user download is needed. Full setup and permissions: README.
+  The helper creates "$ROOT/1.13.1". Personal discovery uses
+  ~/.local/share/taffish/datasets/scanpy/1.13.1; site discovery uses
+  /usr/local/share/taffish/datasets/scanpy/1.13.1, then /opt/taffish/datasets/scanpy/1.13.1.
+  For a shared installation, ask the administrator for read/traverse access.
   Host resource paths cannot contain whitespace, commas, colons or * ? [ ].
   Explicit override (same command on all backends):
-  TAFFISH_CONTAINER_BACKEND=docker TAFFISH_SCANPY_DATASET_PATH=/host/version/root taf-scanpy python analysis.py
-  TAFFISH_CONTAINER_BACKEND=podman TAFFISH_SCANPY_DATASET_PATH=/host/version/root taf-scanpy python analysis.py
-  TAFFISH_CONTAINER_BACKEND=apptainer TAFFISH_SCANPY_DATASET_PATH=/host/version/root taf-scanpy python analysis.py
+  TAFFISH_CONTAINER_BACKEND=docker TAFFISH_SCANPY_DATASET_PATH=/host/version/root taf-scanpy scanpy settings
+  TAFFISH_CONTAINER_BACKEND=podman TAFFISH_SCANPY_DATASET_PATH=/host/version/root taf-scanpy scanpy settings
+  TAFFISH_CONTAINER_BACKEND=apptainer TAFFISH_SCANPY_DATASET_PATH=/host/version/root taf-scanpy scanpy settings
   TAFFISH_SCANPY_DATASET_AUTO_MOUNT=0 disables discovery and explicit root use.
   Missing/corrupt roots fail; they never silently trigger a replacement download.
   For a missing fixed member, prepare it first. Do not rename an old version root.
 
 Verify or recover:
   TAFFISH_SCANPY_DATASET_AUTO_MOUNT=0 TAFFISH_SCANPY_DATASET_INSTALL_ROOT="$ROOT" \
-    taf-scanpy scanpy-prepare-datasets --verify-only --dataset-root /dataset-install/1.13.0
+    taf-scanpy scanpy-prepare-datasets --verify-only --dataset-root /dataset-install/1.13.1
   Keep any reported recovery directory. Review the source, then add --force to
   the same exact-member install command; disable auto-mount while repairing.
   Never remove another member or an old recovery directory to bypass a failure.
@@ -76,11 +73,9 @@ Explicit evolving online input:
   No fixed checksum or uniform license: authorize and freeze results before reuse.
 
 Immediate limits:
-  Wheel-bundled examples need no helper. Query clients/loompy are not included.
-  GPU is unsupported on all backends: RAPIDS/CUDA is absent; flags cannot add it.
-  No Jupyter/Cell Browser service or port is included; export H5AD for a viewer.
+  Bundled examples need no helper. No GPU, loompy or interactive server.
   The Scanpy download policy is not an Apptainer-wide network firewall.
-  Docker normally writes as root; site admins handle ownership/repair as in README.
+  Docker may create root-owned files. Check permissions before changing backend.
 
 More help:
   https://github.com/taffish/scanpy
